@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1a3a5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Onda Verde">
+<link rel="manifest" href="manifest.json">
+<title>Onda Verde</title>
+<style>
+  :root {
+    --azul: #1a3a5c;
+    --azul-claro: #e6f1fb;
+    --verde: #3b6d11;
+    --verde-claro: #eaf3de;
+    --amarelo: #854f0b;
+    --amarelo-claro: #faeeda;
+    --vermelho: #a32d2d;
+    --vermelho-claro: #fcebeb;
+    --cinza: #f5f5f3;
+    --borda: #e0ddd8;
+    --texto: #1a1a18;
+    --texto2: #6b6a66;
+    --branco: #ffffff;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--cinza); color: var(--texto); min-height: 100vh; }
+
+  .tela { display: none; flex-direction: column; min-height: 100vh; }
+  .tela.ativa { display: flex; }
+
+  .topo { background: var(--azul); color: white; padding: 12px 16px 16px; flex-shrink: 0; }
+  .topo-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .btn-voltar { background: none; border: none; color: white; font-size: 22px; cursor: pointer; padding: 4px; line-height: 1; }
+  .topo h1 { font-size: 20px; font-weight: 600; }
+  .topo h2 { font-size: 17px; font-weight: 600; }
+  .topo p { font-size: 13px; opacity: .75; margin-top: 2px; }
+
+  .corpo { flex: 1; padding: 16px; overflow-y: auto; }
+
+  .rodape { background: var(--branco); border-top: 1px solid var(--borda); display: flex; flex-shrink: 0; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px 10px; font-size: 10px; color: var(--texto2); background: none; border: none; cursor: pointer; gap: 3px; }
+  .tab .ico { font-size: 22px; }
+  .tab.ativo { color: var(--azul); font-weight: 600; }
+
+  .card { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  .card-clicavel { cursor: pointer; }
+  .card-clicavel:active { background: var(--cinza); }
+
+  .sec-titulo { font-size: 12px; font-weight: 600; color: var(--texto2); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 8px; margin-top: 16px; }
+  .sec-titulo:first-child { margin-top: 0; }
+
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+  .badge-ok { background: var(--verde-claro); color: var(--verde); }
+  .badge-pend { background: var(--amarelo-claro); color: var(--amarelo); }
+  .badge-erro { background: var(--vermelho-claro); color: var(--vermelho); }
+  .badge-azul { background: var(--azul-claro); color: var(--azul); }
+
+  .btn { width: 100%; padding: 13px; border: none; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; transition: opacity .15s; }
+  .btn:active { opacity: .8; }
+  .btn-primario { background: var(--azul); color: white; }
+  .btn-secundario { background: transparent; color: var(--azul); border: 1.5px solid var(--azul); }
+  .btn-verde { background: var(--verde-claro); color: var(--verde); border: 1px solid #c0dd97; }
+  .btn-vermelho { background: var(--vermelho-claro); color: var(--vermelho); border: 1px solid #f7c1c1; }
+  .btn-perigo { background: var(--vermelho); color: white; }
+
+  .campo-grupo { margin-bottom: 14px; }
+  .campo-label { font-size: 13px; font-weight: 500; color: var(--texto2); margin-bottom: 6px; display: block; }
+  .campo { width: 100%; padding: 11px 12px; border: 1.5px solid var(--borda); border-radius: var(--radius-sm); font-size: 15px; background: var(--branco); color: var(--texto); transition: border-color .15s; }
+  .campo:focus { outline: none; border-color: var(--azul); }
+  .campo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .sem-linha { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--borda); }
+  .sem-linha:last-child { border-bottom: none; }
+  .sem-num { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  .sem-num.ref { background: var(--azul-claro); color: var(--azul); }
+  .sem-num.ok { background: var(--verde-claro); color: var(--verde); }
+  .sem-num.pend { background: var(--amarelo-claro); color: var(--amarelo); }
+  .sem-num.erro { background: var(--vermelho-claro); color: var(--vermelho); }
+  .sem-info { flex: 1; min-width: 0; }
+  .sem-nome { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sem-detalhe { font-size: 12px; color: var(--texto2); margin-top: 2px; }
+  .sem-seta { color: var(--texto2); font-size: 18px; flex-shrink: 0; }
+
+  .dist-sep { text-align: center; font-size: 12px; color: var(--texto2); padding: 4px 0; display: flex; align-items: center; gap: 8px; }
+  .dist-sep::before, .dist-sep::after { content: ''; flex: 1; height: 1px; background: var(--borda); }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-box { background: var(--cinza); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+  .stat-label { font-size: 11px; color: var(--texto2); margin-bottom: 4px; }
+  .stat-val { font-size: 24px; font-weight: 700; }
+
+  .resultado-box { border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .resultado-box.azul { background: var(--azul-claro); border: 1px solid #b5d4f4; }
+  .resultado-label { font-size: 12px; font-weight: 600; color: var(--azul); margin-bottom: 4px; }
+  .resultado-val { font-size: 28px; font-weight: 700; color: #0c447c; }
+  .resultado-sub { font-size: 13px; color: var(--azul); margin-top: 4px; }
+
+  .alerta { border-radius: var(--radius-sm); padding: 11px 13px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; border-left: 3px solid; border-radius: 0; }
+  .alerta.amarelo { background: var(--amarelo-claro); color: #633806; border-color: var(--amarelo); }
+  .alerta.azul { background: var(--azul-claro); color: #0c447c; border-color: var(--azul); }
+  .alerta.verde { background: var(--verde-claro); color: #27500a; border-color: var(--verde); }
+
+  .calc-box { background: var(--cinza); border-radius: var(--radius-sm); padding: 12px; font-size: 13px; color: var(--texto2); line-height: 1.8; margin-bottom: 12px; }
+  .calc-box strong { color: var(--texto); }
+
+  .seg-ctrl { display: flex; background: var(--borda); border-radius: var(--radius-sm); padding: 3px; gap: 3px; margin-bottom: 16px; }
+  .seg-btn { flex: 1; padding: 8px 4px; border: none; border-radius: 6px; background: transparent; font-size: 13px; font-weight: 500; color: var(--texto2); cursor: pointer; }
+  .seg-btn.ativo { background: var(--branco); color: var(--azul); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  .tipo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .tipo-btn { padding: 14px 8px; border: 1.5px solid var(--borda); border-radius: var(--radius-sm); background: var(--branco); font-size: 13px; font-weight: 500; color: var(--texto2); cursor: pointer; text-align: center; }
+  .tipo-btn .tipo-ico { font-size: 26px; display: block; margin-bottom: 6px; }
+  .tipo-btn.ativo { border-color: var(--azul); background: var(--azul-claro); color: var(--azul); }
+
+  .chrono-display { text-align: center; padding: 16px; background: var(--cinza); border-radius: var(--radius); margin-bottom: 14px; }
+  .chrono-fase { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .chrono-tempo { font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .chrono-tempo.verde { color: var(--verde); }
+  .chrono-tempo.amarelo { color: var(--amarelo); }
+  .chrono-tempo.vermelho { color: var(--vermelho); }
+
+  .onda-svg-wrap { background: var(--cinza); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; overflow: hidden; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--texto2); }
+  .empty-state .ico { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; line-height: 1.5; }
+
+  .via-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .via-titulo { font-size: 15px; font-weight: 600; }
+  .via-sub { font-size: 12px; color: var(--texto2); margin-top: 3px; }
+
+  .progresso-wrap { margin-bottom: 14px; }
+  .progresso-bar { height: 6px; background: var(--borda); border-radius: 3px; overflow: hidden; }
+  .progresso-fill { height: 100%; background: var(--verde); border-radius: 3px; transition: width .4s; }
+  .progresso-txt { font-size: 12px; color: var(--texto2); margin-top: 5px; }
+
+  .confirmacao-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; z-index: 100; }
+  .confirmacao-box { background: var(--branco); border-radius: var(--radius) var(--radius) 0 0; padding: 20px 16px 32px; width: 100%; max-width: 480px; }
+  .confirmacao-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .confirmacao-box p { font-size: 14px; color: var(--texto2); margin-bottom: 16px; }
+  .hidden { display: none !important; }
+
+  @media (min-width: 480px) {
+    .tela { max-width: 480px; margin: 0 auto; box-shadow: 0 0 40px rgba(0,0,0,.1); }
+    body { background: #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     TELA 1 — INÍCIO (lista de vias)
+═══════════════════════════════════════════════ -->
+<div class="tela ativa" id="tela-inicio">
+  <div class="topo">
+    <h1>🚦 Onda Verde</h1>
+    <p>Sincronização semafórica</p>
+  </div>
+  <div class="corpo" id="lista-vias-wrap">
+    <div class="sec-titulo">Vias cadastradas</div>
+    <div id="lista-vias"></div>
+    <button class="btn btn-primario" onclick="irPara('tela-nova-via')">＋ Nova via</button>
+  </div>
+  <div class="rodape">
+    <button class="tab ativo" onclick="irPara('tela-inicio')"><span class="ico">🗺</span>Vias</button>
+    <button class="tab" onclick="irPara('tela-ajuda')"><span class="ico">❓</span>Ajuda</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TELA 2 — NOVA VIA
+═══════════════════════════════════════════════ -->
+<div class="tela" id="tela-nova-via">
+  <div class="topo">
+    <div class="topo-nav">
+      <button class="btn-voltar" onclick="irPara('tela-inicio')">←</button>
+      <h2>Nova via</h2>
+    </div>
+    <p>Configuração inicial</p>
+  </div>
+  <div class="corpo">
+    <div class="campo-grupo">
+      <label class="campo-label">Nome da via</label>
+      <input class="campo" type="text" id="nv-nome" placeholder="Ex: Av. Presidente Vargas">
+    </div>
+    <div class="sec-titulo">Tipo de via</div>
+    <div class="tipo-grid">
+      <button class="tipo-btn ativo" id="tipo-unica" onclick="selTipo('unica')">
+        <span class="tipo-ico">→</span>Mão única
+      </button>
+      <button class="tipo-btn" id="tipo-dupla" onclick="selTipo('dupla')">
+        <span class="tipo-ico">⇄</span>Mão dupla
+      </button>
+    </div>
+    <div id="bloco-dupla" class="hidden">
+      <div class="sec-titulo">Estratégia (mão dupla)</div>
+      <div class="seg-ctrl">
+        <button class="seg-btn ativo" onclick="selEstrategia('norte',this)">Priorizar →</button>
+        <button class="seg-btn" onclick="selEstrategia('sul',this)">Priorizar ←</button>
+        <button class="seg-btn" onclick="selEstrategia('bi',this)">Bidirecional</button>
+      </div>
+      <div id="desc-estrategia" class="alerta azul">Sincroniza completamente um sentido. O outro fica sem onda. Ideal quando há fluxo dominante claro.</div>
+    </div>
+    <div class="sec-titulo">Velocidade máxima</div>
+    <div class="campo-row">
+      <div>
+        <label class="campo-label">Velocidade (km/h)</label>
+        <input class="campo" type="number" id="nv-vel" value="40" min="20" max="80">
+      </div>
+      <div>
+        <label class="campo-label">Ciclo total (s)</label>
+        <input class="campo" type="number" id="nv-ciclo" value="80" min="30" max="180">
+      </div>
+    </div>
+    <div class="sec-titulo">Ciclo padrão dos semáforos</div>
+    <div class="campo-row">
+      <div>
+        <label class="campo-label">🟢 Verde (s)</label>
+        <input class="campo" type="number" id="nv-verde" value="45" min="5" max="120">
+      </div>
+      <div>
+        <label class="campo-label">🟡 Amarelo (s)</label>
+        <input class="campo" type="number" id="nv-amarelo" value="4" min="2" max="10">
+      </div>
+    </div>
+    <div class="campo-grupo">
+      <label class="campo-label">🔴 Vermelho (s)</label>
+      <input class="campo" type="number" id="nv-vermelho" value="31" min="5" max="120">
+    </div>
+    <button class="btn btn-primario" onclick="criarVia()">✓ Criar via e adicionar semáforos</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TELA 3 — DETALHE DA VIA (lista de semáforos)
+═══════════════════════════════════════════════ -->
+<div class="tela" id="tela-via">
+  <div class="topo">
+    <div class="topo-nav">
+      <button class="btn-voltar" onclick="irPara('tela-inicio')">←</button>
+      <h2 id="via-titulo-topo">—</h2>
+    </div>
+    <p id="via-sub-topo">—</p>
+  </div>
+  <div class="corpo">
+    <div id="via-alerta-ciclo" class="alerta amarelo hidden"></div>
+    <div class="progresso-wrap">
+      <div class="progresso-bar"><div class="progresso-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="progresso-txt" id="prog-txt">0 de 0 semáforos ajustados</div>
+    </div>
+    <div id="lista-semaforos"></div>
+    <button class="btn btn-primario" onclick="irPara('tela-novo-sem')">＋ Adicionar semáforo</button>
+    <button class="btn btn-secundario" onclick="irPara('tela-onda')">〰 Ver onda verde</button>
+  </div>
+  <div class="rodape">
+    <button class="tab ativo" onclick="null"><span class="ico">📋</span>Semáforos</button>
+    <button class="tab" onclick="irPara('tela-onda')"><span class="ico">〰</span>Onda</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TELA 4 — NOVO SEMÁFORO
+═══════════════════════════════════════════════ -->
+<div class="tela" id="tela-novo-sem">
+  <div class="topo">
+    <div class="topo-nav">
+      <button class="btn-voltar" onclick="irPara('tela-via')">←</button>
+      <h2 id="novo-sem-titulo">Novo semáforo</h2>
+    </div>
+    <p id="novo-sem-sub">Preencha os dados</p>
+  </div>
+  <div class="corpo">
+    <div class="campo-grupo">
+      <label class="campo-label">Nome / referência</label>
+      <input class="campo" type="text" id="ns-nome" placeholder="Ex: Esquina com R. das Flores">
+    </div>
+    <div class="campo-grupo">
+      <label class="campo-label">Distância até o semáforo anterior (m)</label>
+      <input class="campo" type="number" id="ns-dist" placeholder="Ex: 280" min="10" id="ns-dist">
+      <small style="font-size:12px;color:var(--texto2);margin-top:4px;display:block;">Deixe em branco para o semáforo de referência (1º da via)</small>
+    </div>
+    <div class="sec-titulo">Ciclo deste semáforo</div>
+    <div id="ns-aviso-ciclo" class="alerta amarelo hidden"></div>
+    <div class="campo-row">
+      <div>
+        <label class="campo-label">🟢 Verde (s)</label>
+        <input class="campo" type="number" id="ns-verde" oninput="verificarCiclo()">
+      </div>
+      <div>
+        <label class="campo-label">🟡 Amarelo (s)</label>
+        <input class="campo" type="number" id="ns-amarelo" oninput="verificarCiclo()">
+      </div>
+    </div>
+    <div class="campo-grupo">
+      <label class="campo-label">🔴 Vermelho (s)</label>
+      <input class="campo" type="number" id="ns-vermelho" oninput="verificarCiclo()">
+    </div>
+    <div class="sec-titulo">Ou use o cronômetro</div>
+    <div class="chrono-display">
+      <div class="chrono-fase" id="chrono-fase">Aguardando início…</div>
+      <div class="chrono-tempo" id="chrono-tempo">0:00</div>
+    </div>
+    <button class="btn btn-verde" id="chrono-btn" onclick="cronometroAcao()">▶ Iniciar — aperte quando o verde acender</button>
+    <button class="btn btn-primario" onclick="salvarSemaforo()" style="margin-top:16px;">✓ Salvar semáforo</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TELA 5 — DETALHE DO SEMÁFORO (instrução de ajuste)
+═══════════════════════════════════════════════ -->
+<div class="tela" id="tela-sem-detalhe">
+  <div class="topo">
+    <div class="topo-nav">
+      <button class="btn-voltar" onclick="irPara('tela-via')">←</button>
+      <h2 id="det-titulo">Semáforo</h2>
+    </div>
+    <p id="det-sub">Instrução de ajuste</p>
+  </div>
+  <div class="corpo">
+    <div id="det-resultado" class="resultado-box azul">
+      <div class="resultado-label">Offset recomendado</div>
+      <div class="resultado-val" id="det-offset">—</div>
+      <div class="resultado-sub" id="det-offset-sub">em relação ao semáforo de referência</div>
+    </div>
+    <div class="sec-titulo">O que ajustar na caixa</div>
+    <div id="det-instrucao" class="card"></div>
+    <div class="sec-titulo">Como foi calculado</div>
+    <div id="det-calculo" class="calc-box"></div>
+    <div id="det-alerta-ciclo" class="alerta amarelo hidden"></div>
+    <div id="det-estrategia" class="alerta azul hidden"></div>
+    <button class="btn btn-verde" id="det-btn-ajustar" onclick="marcarAjustado()">✓ Marcar como ajustado</button>
+    <button class="btn btn-secundario" onclick="editarSemaforo()">✎ Editar dados</button>
+    <button class="btn btn-perigo" onclick="confirmarExcluir()" style="margin-top:6px;">🗑 Excluir semáforo</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TELA 6 — VISUALIZAÇÃO DA ONDA
+═══════════════════════════════════════════════ -->
+<div class="tela" id="tela-onda">
+  <div class="topo">
+    <div class="topo-nav">
+      <button class="btn-voltar" onclick="irPara('tela-via')">←</button>
+      <h2>Visualização da onda</h2>
+    </div>
+    <p id="onda-sub">—</p>
+  </div>
+  <div class="corpo">
+    <div class="onda-svg-wrap">
+      <svg id="onda-svg" width="100%" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:12px;">
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#185fa5;display:inline-block;"></span>Referência</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#3b6d11;display:inline-block;"></span>Ajustado</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#854f0b;display:inline-block;"></span>Pendente</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#a32d2d;display:inline-block;"></span>Ciclo diferente</span>
+    </div>
+    <div class="sec-titulo">Resumo</div>
+    <div class="stat-grid" id="onda-stats"></div>
+    <button class="btn btn-primario" onclick="irPara('tela-via')">← Continuar ajustes</button>
+    <button class="btn btn-secundario" onclick="exportarRelatorio()">📋 Exportar relatório</button>
+  </div>
+  <div class="rodape">
+    <button class="tab" onclick="irPara('tela-via')"><span class="ico">📋</span>Semáforos</button>
+    <button class="tab ativo"><span class="ico">〰</span>Onda</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TELA 7 — AJUDA
+═══════════════════════════════════════════════ -->
+<div class="tela" id="tela-ajuda">
+  <div class="topo">
+    <div class="topo-nav">
+      <button class="btn-voltar" onclick="irPara('tela-inicio')">←</button>
+      <h2>Ajuda</h2>
+    </div>
+    <p>Como usar o app</p>
+  </div>
+  <div class="corpo">
+    <div class="sec-titulo">Fluxo de trabalho</div>
+    <div class="card">
+      <p style="font-size:14px;line-height:1.7;color:var(--texto);">
+        <strong>1.</strong> Crie uma via e defina o tipo (mão única ou dupla).<br><br>
+        <strong>2.</strong> Adicione os semáforos em ordem, do primeiro ao último. O 1º é a <em>referência</em> — os outros são calculados a partir dele.<br><br>
+        <strong>3.</strong> Para cada semáforo, informe a distância até o anterior e os tempos do ciclo. Use o cronômetro se preferir medir in loco.<br><br>
+        <strong>4.</strong> O app calcula o <em>offset</em> ideal — o quanto o verde deve ser adiantado na caixa de controle.<br><br>
+        <strong>5.</strong> Feito o ajuste físico, marque o semáforo como "ajustado".<br><br>
+        <strong>6.</strong> Na tela "Onda", veja o estado geral da via e exporte o relatório.
+      </p>
+    </div>
+    <div class="sec-titulo">O que é offset?</div>
+    <div class="card">
+      <p style="font-size:14px;line-height:1.7;">É a defasagem do verde de um semáforo em relação ao semáforo de referência. Se o offset for +25s, o verde do semáforo 2 deve começar 25 segundos depois do verde do semáforo 1 — tempo exato para um carro a 40 km/h percorrer a distância entre eles.</p>
+    </div>
+    <div class="sec-titulo">Mão dupla</div>
+    <div class="card">
+      <p style="font-size:14px;line-height:1.7;">Em vias de mão dupla, não é possível sincronizar ambos os sentidos perfeitamente ao mesmo tempo (salvo condições especiais de espaçamento). O app oferece três estratégias: priorizar um dos sentidos completamente, ou tentar uma onda bidirecional aproximada.</p>
+    </div>
+    <div class="sec-titulo">Versão</div>
+    <div class="card">
+      <p style="font-size:13px;color:var(--texto2);">Onda Verde PWA v1.0 — desenvolvido para uso em campo por equipes de manutenção semafórica.</p>
+    </div>
+  </div>
+  <div class="rodape">
+    <button class="tab" onclick="irPara('tela-inicio')"><span class="ico">🗺</span>Vias</button>
+    <button class="tab ativo"><span class="ico">❓</span>Ajuda</button>
+  </div>
+</div>
+
+<!-- Confirmação de exclusão -->
+<div class="confirmacao-overlay hidden" id="overlay-excluir">
+  <div class="confirmacao-box">
+    <h3>Excluir semáforo?</h3>
+    <p id="overlay-msg">Esta ação não pode ser desfeita.</p>
+    <button class="btn btn-perigo" onclick="executarExclusao()">🗑 Sim, excluir</button>
+    <button class="btn btn-secundario" onclick="fecharOverlay()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════════
+let estado = {
+  vias: [],
+  viaAtual: null,
+  semAtual: null,
+  telaAnterior: 'tela-inicio'
+};
+
+// Cronômetro
+let chrono = { rodando: false, fase: 0, fases: [], inicio: 0, timer: null };
+const FASES_NOME = ['Verde', 'Amarelo', 'Vermelho'];
+const FASES_COR = ['verde', 'amarelo', 'vermelho'];
+
+// Tipo/estratégia da via
+let tipoVia = 'unica';
+let estrategia = 'norte';
+
+// Semáforo sendo editado (null = novo)
+let modoEdicao = false;
+
+// ═══════════════════════════════════════════
+// PERSISTÊNCIA
+// ═══════════════════════════════════════════
+function salvarEstado() {
+  localStorage.setItem('ondaverde_v1', JSON.stringify(estado));
+}
+function carregarEstado() {
+  const s = localStorage.getItem('ondaverde_v1');
+  if (s) estado = JSON.parse(s);
+}
+
+// ═══════════════════════════════════════════
+// NAVEGAÇÃO
+// ═══════════════════════════════════════════
+function irPara(telaId) {
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById(telaId).classList.add('ativa');
+  window.scrollTo(0, 0);
+  if (telaId === 'tela-inicio') renderListaVias();
+  if (telaId === 'tela-via') renderVia();
+  if (telaId === 'tela-onda') renderOnda();
+  if (telaId === 'tela-novo-sem') prepararNovoSem();
+  if (telaId === 'tela-sem-detalhe') renderDetalhe();
+}
+
+// ═══════════════════════════════════════════
+// TELA INÍCIO — lista de vias
+// ═══════════════════════════════════════════
+function renderListaVias() {
+  const wrap = document.getElementById('lista-vias');
+  if (!estado.vias.length) {
+    wrap.innerHTML = `<div class="empty-state"><div class="ico">🚦</div><p>Nenhuma via cadastrada ainda.<br>Toque em "Nova via" para começar.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = estado.vias.map((v, i) => {
+    const total = v.semaforos.length;
+    const ajust = v.semaforos.filter(s => s.ajustado).length;
+    const pend = total - ajust;
+    const badge = pend === 0 && total > 0
+      ? `<span class="badge badge-ok">Sincronizada</span>`
+      : `<span class="badge badge-pend">${pend} pendente${pend !== 1 ? 's' : ''}</span>`;
+    return `<div class="card card-clicavel" onclick="abrirVia(${i})">
+      <div class="via-header">
+        <div>
+          <div class="via-titulo">${v.nome}</div>
+          <div class="via-sub">${total} semáforo${total !== 1 ? 's' : ''} · ${v.tipo === 'dupla' ? 'mão dupla' : 'mão única'} · ${v.velocidade} km/h</div>
+        </div>
+        ${badge}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// NOVA VIA
+// ═══════════════════════════════════════════
+function selTipo(tipo) {
+  tipoVia = tipo;
+  document.getElementById('tipo-unica').classList.toggle('ativo', tipo === 'unica');
+  document.getElementById('tipo-dupla').classList.toggle('ativo', tipo === 'dupla');
+  document.getElementById('bloco-dupla').classList.toggle('hidden', tipo !== 'dupla');
+}
+
+function selEstrategia(e, btn) {
+  estrategia = e;
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  const descs = {
+    norte: 'Sincroniza completamente um sentido. O outro fica sem onda. Ideal quando há fluxo dominante claro.',
+    sul: 'Idem, priorizando o sentido oposto.',
+    bi: 'Tenta sincronizar os dois sentidos. Funciona melhor quando a distância entre semáforos é próxima de: Velocidade × Ciclo ÷ 2.'
+  };
+  document.getElementById('desc-estrategia').textContent = descs[e];
+}
+
+function criarVia() {
+  const nome = document.getElementById('nv-nome').value.trim();
+  const vel = parseInt(document.getElementById('nv-vel').value);
+  const ciclo = parseInt(document.getElementById('nv-ciclo').value);
+  const verde = parseInt(document.getElementById('nv-verde').value);
+  const amarelo = parseInt(document.getElementById('nv-amarelo').value);
+  const vermelho = parseInt(document.getElementById('nv-vermelho').value);
+  if (!nome) { alert('Informe o nome da via.'); return; }
+  if (!vel || vel < 20) { alert('Informe a velocidade máxima.'); return; }
+  const via = { nome, tipo: tipoVia, estrategia, velocidade: vel, ciclo, verde, amarelo, vermelho, semaforos: [] };
+  estado.vias.push(via);
+  estado.viaAtual = estado.vias.length - 1;
+  salvarEstado();
+  document.getElementById('nv-nome').value = '';
+  irPara('tela-via');
+}
+
+function abrirVia(idx) {
+  estado.viaAtual = idx;
+  irPara('tela-via');
+}
+
+// ═══════════════════════════════════════════
+// TELA VIA — lista de semáforos
+// ═══════════════════════════════════════════
+function renderVia() {
+  const v = via();
+  document.getElementById('via-titulo-topo').textContent = v.nome;
+  document.getElementById('via-sub-topo').textContent =
+    `${v.semaforos.length} semáforo${v.semaforos.length !== 1 ? 's' : ''} · ${v.tipo === 'dupla' ? 'mão dupla' : 'mão única'} · ${v.velocidade} km/h`;
+
+  const total = v.semaforos.length;
+  const ajust = v.semaforos.filter(s => s.ajustado).length;
+  const pct = total ? Math.round(ajust / total * 100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-txt').textContent = `${ajust} de ${total} semáforos ajustados (${pct}%)`;
+
+  // Alertas de ciclo inconsistente
+  const inconsistentes = v.semaforos.filter((s, i) => i > 0 && s.cicloTotal() !== v.ciclo);
+  const alertaEl = document.getElementById('via-alerta-ciclo');
+  if (inconsistentes.length) {
+    alertaEl.classList.remove('hidden');
+    alertaEl.textContent = `⚠ ${inconsistentes.length} semáforo(s) com ciclo diferente do padrão (${v.ciclo}s). Corrija antes de aplicar os offsets.`;
+  } else {
+    alertaEl.classList.add('hidden');
+  }
+
+  const wrap = document.getElementById('lista-semaforos');
+  if (!v.semaforos.length) {
+    wrap.innerHTML = `<div class="empty-state"><div class="ico">📍</div><p>Nenhum semáforo ainda.<br>Adicione o primeiro (será a referência).</p></div>`;
+    return;
+  }
+
+  wrap.innerHTML = v.semaforos.map((s, i) => {
+    let cls, icone;
+    if (i === 0) { cls = 'ref'; icone = '★'; }
+    else if (s.cicloTotal() !== v.ciclo) { cls = 'erro'; icone = '!'; }
+    else if (s.ajustado) { cls = 'ok'; icone = '✓'; }
+    else { cls = 'pend'; icone = i + 1; }
+
+    const badge = i === 0
+      ? `<span class="badge badge-azul">Referência</span>`
+      : s.ajustado
+        ? `<span class="badge badge-ok">+${calcOffset(v, i)}s</span>`
+        : `<span class="badge badge-pend">+${calcOffset(v, i)}s</span>`;
+
+    const linhas = [];
+    if (i > 0) linhas.push(`<div class="dist-sep">${s.distancia} m</div>`);
+    linhas.push(`<div class="sem-linha" onclick="abrirSemaforo(${i})">
+      <div class="sem-num ${cls}">${icone}</div>
+      <div class="sem-info">
+        <div class="sem-nome">${s.nome || 'Sem. ' + (i + 1)}</div>
+        <div class="sem-detalhe">Verde ${s.verde}s · Amar. ${s.amarelo}s · Verm. ${s.vermelho}s · Total ${s.cicloTotal()}s</div>
+      </div>
+      ${badge}
+      <div class="sem-seta">›</div>
+    </div>`);
+    return linhas.join('');
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// NOVO / EDITAR SEMÁFORO
+// ═══════════════════════════════════════════
+function prepararNovoSem() {
+  const v = via();
+  const isRef = v.semaforos.length === 0;
+  modoEdicao = false;
+
+  document.getElementById('novo-sem-titulo').textContent = isRef ? 'Semáforo de referência' : `Semáforo ${v.semaforos.length + 1}`;
+  document.getElementById('novo-sem-sub').textContent = isRef ? 'Será o ponto de partida da onda' : 'Preencha os dados';
+  document.getElementById('ns-nome').value = '';
+  document.getElementById('ns-dist').value = '';
+  document.getElementById('ns-verde').value = v.verde;
+  document.getElementById('ns-amarelo').value = v.amarelo;
+  document.getElementById('ns-vermelho').value = v.vermelho;
+  document.getElementById('ns-aviso-ciclo').classList.add('hidden');
+  document.getElementById('ns-dist').disabled = isRef;
+  if (isRef) document.getElementById('ns-dist').placeholder = 'Não aplicável (é o 1º semáforo)';
+  else document.getElementById('ns-dist').placeholder = 'Ex: 280';
+  reiniciarCrono();
+}
+
+function editarSemaforo() {
+  const v = via();
+  const s = v.semaforos[estado.semAtual];
+  modoEdicao = true;
+  document.getElementById('ns-nome').value = s.nome;
+  document.getElementById('ns-dist').value = s.distancia || '';
+  document.getElementById('ns-verde').value = s.verde;
+  document.getElementById('ns-amarelo').value = s.amarelo;
+  document.getElementById('ns-vermelho').value = s.vermelho;
+  document.getElementById('novo-sem-titulo').textContent = `Editar: ${s.nome || 'Sem. ' + (estado.semAtual + 1)}`;
+  document.getElementById('novo-sem-sub').textContent = 'Altere os dados e salve';
+  document.getElementById('ns-dist').disabled = estado.semAtual === 0;
+  document.getElementById('ns-aviso-ciclo').classList.add('hidden');
+  reiniciarCrono();
+  irPara('tela-novo-sem');
+}
+
+function verificarCiclo() {
+  const v = parseInt(document.getElementById('ns-verde').value) || 0;
+  const a = parseInt(document.getElementById('ns-amarelo').value) || 0;
+  const r = parseInt(document.getElementById('ns-vermelho').value) || 0;
+  const total = v + a + r;
+  const viaAtual = via();
+  const aviso = document.getElementById('ns-aviso-ciclo');
+  if (total > 0 && total !== viaAtual.ciclo) {
+    aviso.classList.remove('hidden');
+    aviso.textContent = `⚠ Ciclo total: ${total}s. O padrão da via é ${viaAtual.ciclo}s. Ajuste os valores ou corrija a caixa do semáforo para ${viaAtual.ciclo}s.`;
+  } else {
+    aviso.classList.add('hidden');
+  }
+}
+
+function salvarSemaforo() {
+  const v = via();
+  const nome = document.getElementById('ns-nome').value.trim() || '';
+  const dist = parseInt(document.getElementById('ns-dist').value) || 0;
+  const verde = parseInt(document.getElementById('ns-verde').value);
+  const amarelo = parseInt(document.getElementById('ns-amarelo').value);
+  const vermelho = parseInt(document.getElementById('ns-vermelho').value);
+  if (!verde || !amarelo || !vermelho) { alert('Preencha os tempos do ciclo.'); return; }
+  const isRef = v.semaforos.length === 0 && !modoEdicao;
+  if (!isRef && !modoEdicao && !dist) { alert('Informe a distância até o semáforo anterior.'); return; }
+
+  const sem = {
+    nome,
+    distancia: isRef ? 0 : dist,
+    verde, amarelo, vermelho,
+    ajustado: false,
+    cicloTotal() { return this.verde + this.amarelo + this.vermelho; }
+  };
+
+  if (modoEdicao) {
+    const idx = estado.semAtual;
+    sem.ajustado = v.semaforos[idx].ajustado;
+    v.semaforos[idx] = sem;
+  } else {
+    v.semaforos.push(sem);
+  }
+
+  salvarEstado();
+  irPara('tela-via');
+}
+
+// ═══════════════════════════════════════════
+// CRONÔMETRO
+// ═══════════════════════════════════════════
+function reiniciarCrono() {
+  clearInterval(chrono.timer);
+  chrono = { rodando: false, fase: 0, fases: [0, 0, 0], inicio: 0, timer: null };
+  document.getElementById('chrono-fase').textContent = 'Aguardando início…';
+  document.getElementById('chrono-tempo').textContent = '0:00';
+  document.getElementById('chrono-tempo').className = 'chrono-tempo';
+  document.getElementById('chrono-btn').textContent = '▶ Iniciar — aperte quando o verde acender';
+  document.getElementById('chrono-btn').className = 'btn btn-verde';
+}
+
+function cronometroAcao() {
+  if (!chrono.rodando) {
+    chrono.rodando = true;
+    chrono.fase = 0;
+    chrono.inicio = Date.now();
+    chrono.timer = setInterval(atualizarCrono, 100);
+    document.getElementById('chrono-btn').textContent = '● Verde aceso — aperte quando amarelo acender';
+    document.getElementById('chrono-btn').className = 'btn btn-verde';
+    document.getElementById('chrono-fase').textContent = 'Medindo: Verde';
+    document.getElementById('chrono-tempo').className = 'chrono-tempo verde';
+  } else {
+    const elapsed = Math.round((Date.now() - chrono.inicio) / 1000);
+    chrono.fases[chrono.fase] = elapsed;
+    chrono.fase++;
+    chrono.inicio = Date.now();
+
+    if (chrono.fase < 3) {
+      document.getElementById('chrono-fase').textContent = 'Medindo: ' + FASES_NOME[chrono.fase];
+      document.getElementById('chrono-tempo').className = 'chrono-tempo ' + FASES_COR[chrono.fase];
+      const proxLabels = ['amarelo acender', 'vermelho acender', ''];
+      if (chrono.fase === 1) document.getElementById('chrono-btn').textContent = '● Amarelo aceso — aperte quando vermelho acender';
+      if (chrono.fase === 2) document.getElementById('chrono-btn').textContent = '● Vermelho aceso — aperte quando verde acender novamente';
+      document.getElementById('chrono-btn').className = 'btn btn-' + FASES_COR[chrono.fase];
+    } else {
+      clearInterval(chrono.timer);
+      chrono.rodando = false;
+      document.getElementById('ns-verde').value = chrono.fases[0];
+      document.getElementById('ns-amarelo').value = chrono.fases[1];
+      document.getElementById('ns-vermelho').value = chrono.fases[2];
+      document.getElementById('chrono-fase').textContent = `Ciclo medido: ${chrono.fases[0]}s + ${chrono.fases[1]}s + ${chrono.fases[2]}s = ${chrono.fases.reduce((a,b)=>a+b,0)}s`;
+      document.getElementById('chrono-tempo').textContent = '✓';
+      document.getElementById('chrono-btn').textContent = '↺ Medir novamente';
+      document.getElementById('chrono-btn').className = 'btn btn-secundario';
+      chrono.fase = -1;
+      verificarCiclo();
+    }
+  }
+}
+
+function atualizarCrono() {
+  const s = Math.floor((Date.now() - chrono.inicio) / 1000);
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  document.getElementById('chrono-tempo').textContent = `${m}:${String(sec).padStart(2, '0')}`;
+}
+
+// ═══════════════════════════════════════════
+// CÁLCULO DO OFFSET
+// ═══════════════════════════════════════════
+function calcOffset(v, idx) {
+  if (idx === 0) return 0;
+  const velMs = v.velocidade / 3.6;
+  let distAcum = 0;
+  for (let i = 1; i <= idx; i++) distAcum += v.semaforos[i].distancia;
+  const tempoViagem = distAcum / velMs;
+  const offset = Math.round(tempoViagem % v.ciclo);
+  return offset;
+}
+
+function calcOffsetParcial(v, idx) {
+  if (idx === 0) return 0;
+  const velMs = v.velocidade / 3.6;
+  let distAcum = 0;
+  for (let i = 1; i <= idx; i++) distAcum += v.semaforos[i].distancia;
+  return distAcum / velMs;
+}
+
+// ═══════════════════════════════════════════
+// DETALHE DO SEMÁFORO
+// ═══════════════════════════════════════════
+function abrirSemaforo(idx) {
+  estado.semAtual = idx;
+  irPara('tela-sem-detalhe');
+}
+
+function renderDetalhe() {
+  const v = via();
+  const idx = estado.semAtual;
+  const s = v.semaforos[idx];
+  const isRef = idx === 0;
+  const offset = calcOffset(v, idx);
+  const tempoExato = calcOffsetParcial(v, idx).toFixed(1);
+
+  document.getElementById('det-titulo').textContent = s.nome || `Semáforo ${idx + 1}`;
+  document.getElementById('det-sub').textContent = isRef ? 'Semáforo de referência' : `${idx + 1}º semáforo da via`;
+
+  if (isRef) {
+    document.getElementById('det-resultado').innerHTML = `<div class="resultado-label">Semáforo de referência</div><div class="resultado-val">—</div><div class="resultado-sub">Os outros semáforos são calculados a partir deste</div>`;
+    document.getElementById('det-instrucao').innerHTML = `<p style="font-size:14px;line-height:1.6;">Este é o semáforo de referência. <strong>Não requer ajuste de offset.</strong> Todos os outros da via serão sincronizados em relação a ele.</p>`;
+    document.getElementById('det-calculo').innerHTML = `Velocidade: ${v.velocidade} km/h = ${(v.velocidade / 3.6).toFixed(2)} m/s<br>Ciclo da via: ${v.ciclo}s`;
+    document.getElementById('det-btn-ajustar').classList.add('hidden');
+  } else {
+    document.getElementById('det-resultado').innerHTML = `<div class="resultado-label">Offset recomendado</div><div class="resultado-val">+${offset} segundos</div><div class="resultado-sub">em relação ao semáforo de referência</div>`;
+    document.getElementById('det-instrucao').innerHTML = `<p style="font-size:14px;line-height:1.6;">Adiante o início do verde em <strong>${offset} segundos</strong> no controlador da caixa. O ciclo total permanece em ${s.cicloTotal()}s — apenas o ponto de partida da fase muda.</p>`;
+
+    let distAcum = 0;
+    for (let i = 1; i <= idx; i++) distAcum += v.semaforos[i].distancia;
+    document.getElementById('det-calculo').innerHTML =
+      `Distância acumulada do ref.: <strong>${distAcum} m</strong><br>` +
+      `Velocidade: ${v.velocidade} km/h = ${(v.velocidade / 3.6).toFixed(2)} m/s<br>` +
+      `Tempo de viagem: ${distAcum} ÷ ${(v.velocidade / 3.6).toFixed(2)} = <strong>${tempoExato}s</strong><br>` +
+      `Offset (${tempoExato}s mod ${v.ciclo}s) = <strong>${offset}s</strong>`;
+
+    document.getElementById('det-btn-ajustar').classList.remove('hidden');
+    document.getElementById('det-btn-ajustar').textContent = s.ajustado ? '↺ Marcar como pendente' : '✓ Marcar como ajustado';
+    document.getElementById('det-btn-ajustar').className = s.ajustado ? 'btn btn-secundario' : 'btn btn-verde';
+  }
+
+  // Alerta ciclo
+  const alertaCiclo = document.getElementById('det-alerta-ciclo');
+  if (s.cicloTotal() !== v.ciclo) {
+    alertaCiclo.classList.remove('hidden');
+    alertaCiclo.textContent = `⚠ Ciclo deste semáforo (${s.cicloTotal()}s) é diferente do padrão da via (${v.ciclo}s). Corrija a caixa para ${v.ciclo}s antes de aplicar o offset.`;
+  } else { alertaCiclo.classList.add('hidden'); }
+
+  // Info estratégia mão dupla
+  const alertaEst = document.getElementById('det-estrategia');
+  if (v.tipo === 'dupla' && !isRef) {
+    alertaEst.classList.remove('hidden');
+    const nomes = { norte: 'sentido Norte→Sul', sul: 'sentido Sul→Norte', bi: 'ambos os sentidos (onda parcial)' };
+    alertaEst.textContent = `ℹ Estratégia ativa: prioridade para ${nomes[v.estrategia] || v.estrategia}.`;
+  } else { alertaEst.classList.add('hidden'); }
+}
+
+function marcarAjustado() {
+  const v = via();
+  const s = v.semaforos[estado.semAtual];
+  s.ajustado = !s.ajustado;
+  salvarEstado();
+  renderDetalhe();
+}
+
+// ═══════════════════════════════════════════
+// EXCLUSÃO
+// ═══════════════════════════════════════════
+function confirmarExcluir() {
+  const v = via();
+  const s = v.semaforos[estado.semAtual];
+  document.getElementById('overlay-msg').textContent = `Excluir "${s.nome || 'Sem. ' + (estado.semAtual + 1)}"? Esta ação não pode ser desfeita.`;
+  document.getElementById('overlay-excluir').classList.remove('hidden');
+}
+
+function executarExclusao() {
+  const v = via();
+  v.semaforos.splice(estado.semAtual, 1);
+  salvarEstado();
+  fecharOverlay();
+  irPara('tela-via');
+}
+
+function fecharOverlay() {
+  document.getElementById('overlay-excluir').classList.add('hidden');
+}
+
+// ═══════════════════════════════════════════
+// VISUALIZAÇÃO DA ONDA
+// ═══════════════════════════════════════════
+function renderOnda() {
+  const v = via();
+  document.getElementById('onda-sub').textContent = `${v.nome} · ${v.semaforos.length} semáforos`;
+
+  const svg = document.getElementById('onda-svg');
+  const n = v.semaforos.length;
+  if (!n) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="#888" font-size="14">Nenhum semáforo cadastrado</text>'; return; }
+
+  const W = 320, H = 110;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '';
+
+  const pad = 18;
+  const sp = n > 1 ? (W - pad * 2) / (n - 1) : 0;
+  const cy = H / 2 + 10;
+
+  const cores = { ref: '#185fa5', ok: '#3b6d11', pend: '#854f0b', erro: '#a32d2d' };
+
+  function estadoSem(s, i) {
+    if (i === 0) return 'ref';
+    if (s.cicloTotal() !== v.ciclo) return 'erro';
+    if (s.ajustado) return 'ok';
+    return 'pend';
+  }
+
+  // Linha de base
+  const baseLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  baseLine.setAttribute('x1', pad); baseLine.setAttribute('y1', cy);
+  baseLine.setAttribute('x2', W - pad); baseLine.setAttribute('y2', cy);
+  baseLine.setAttribute('stroke', '#ddd'); baseLine.setAttribute('stroke-width', '1.5');
+  baseLine.setAttribute('stroke-dasharray', '4 3');
+  svg.appendChild(baseLine);
+
+  // Curva da onda (apenas semáforos ok/ref)
+  const wpts = [];
+  for (let i = 0; i < n; i++) {
+    const x = pad + i * sp;
+    const st = estadoSem(v.semaforos[i], i);
+    const y = (st === 'ok' || st === 'ref') ? cy - 28 : cy;
+    wpts.push([x, y]);
+  }
+  if (n > 1) {
+    let d = `M ${wpts[0][0]} ${wpts[0][1]}`;
+    for (let i = 1; i < n; i++) {
+      const mx = (wpts[i - 1][0] + wpts[i][0]) / 2;
+      d += ` C ${mx} ${wpts[i-1][1]}, ${mx} ${wpts[i][1]}, ${wpts[i][0]} ${wpts[i][1]}`;
+    }
+    const wavePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    wavePath.setAttribute('d', d); wavePath.setAttribute('fill', 'none');
+    wavePath.setAttribute('stroke', '#1a3a5c'); wavePath.setAttribute('stroke-width', '1.5');
+    wavePath.setAttribute('stroke-dasharray', '5 3'); wavePath.setAttribute('opacity', '0.35');
+    svg.appendChild(wavePath);
+  }
+
+  // Semáforos
+  for (let i = 0; i < n; i++) {
+    const x = pad + i * sp;
+    const st = estadoSem(v.semaforos[i], i);
+    const cor = cores[st];
+
+    const circ = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circ.setAttribute('cx', x); circ.setAttribute('cy', cy); circ.setAttribute('r', 9);
+    circ.setAttribute('fill', cor + '22'); circ.setAttribute('stroke', cor); circ.setAttribute('stroke-width', '1.5');
+    svg.appendChild(circ);
+
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('x', x); txt.setAttribute('y', cy + 4);
+    txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('font-size', '8');
+    txt.setAttribute('font-weight', '700'); txt.setAttribute('fill', cor);
+    txt.textContent = i + 1;
+    svg.appendChild(txt);
+
+    if (i > 0) {
+      const off = calcOffset(v, i);
+      const offTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      offTxt.setAttribute('x', x); offTxt.setAttribute('y', cy + 22);
+      offTxt.setAttribute('text-anchor', 'middle'); offTxt.setAttribute('font-size', '8');
+      offTxt.setAttribute('fill', cor);
+      offTxt.textContent = '+' + off + 's';
+      svg.appendChild(offTxt);
+    } else {
+      const refTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      refTxt.setAttribute('x', x); refTxt.setAttribute('y', cy + 22);
+      refTxt.setAttribute('text-anchor', 'middle'); refTxt.setAttribute('font-size', '8');
+      refTxt.setAttribute('fill', '#185fa5'); refTxt.textContent = 'ref';
+      svg.appendChild(refTxt);
+    }
+  }
+
+  // Stats
+  const total = n;
+  const ajust = v.semaforos.filter(s => s.ajustado).length;
+  const pend = v.semaforos.filter((s, i) => i > 0 && !s.ajustado && s.cicloTotal() === v.ciclo).length;
+  const erro = v.semaforos.filter((s, i) => i > 0 && s.cicloTotal() !== v.ciclo).length;
+  document.getElementById('onda-stats').innerHTML = `
+    <div class="stat-box"><div class="stat-label">Total</div><div class="stat-val">${total}</div></div>
+    <div class="stat-box"><div class="stat-label">Ajustados</div><div class="stat-val" style="color:var(--verde)">${ajust}</div></div>
+    <div class="stat-box"><div class="stat-label">Pendentes</div><div class="stat-val" style="color:var(--amarelo)">${pend}</div></div>
+    <div class="stat-box"><div class="stat-label">Ciclo diferente</div><div class="stat-val" style="color:var(--vermelho)">${erro}</div></div>
+  `;
+}
+
+// ═══════════════════════════════════════════
+// EXPORTAR RELATÓRIO
+// ═══════════════════════════════════════════
+function exportarRelatorio() {
+  const v = via();
+  const linhas = [
+    `RELATÓRIO — ONDA VERDE`,
+    `Via: ${v.nome}`,
+    `Tipo: ${v.tipo === 'dupla' ? 'Mão dupla' : 'Mão única'}`,
+    `Velocidade: ${v.velocidade} km/h`,
+    `Ciclo padrão: ${v.ciclo}s`,
+    `Data: ${new Date().toLocaleDateString('pt-BR')}`,
+    ``,
+    `SEMÁFOROS:`
+  ];
+  v.semaforos.forEach((s, i) => {
+    const offset = calcOffset(v, i);
+    const status = i === 0 ? 'REFERÊNCIA' : s.ajustado ? 'AJUSTADO' : 'PENDENTE';
+    linhas.push(`${i + 1}. ${s.nome || 'Sem. ' + (i + 1)} | Dist. acum.: ${i === 0 ? '—' : (() => { let d = 0; for(let j=1;j<=i;j++) d+=v.semaforos[j].distancia; return d+'m'; })()} | Offset: ${i === 0 ? '—' : '+' + offset + 's'} | Ciclo: ${s.cicloTotal()}s | ${status}`);
+  });
+  const blob = new Blob([linhas.join('\n')], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `onda-verde-${v.nome.replace(/\s+/g,'-')}.txt`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════
+// UTILITÁRIOS
+// ═══════════════════════════════════════════
+function via() { return estado.vias[estado.viaAtual]; }
+
+// Fix: cicloTotal precisa existir após carregar do localStorage
+function fixCiclos() {
+  estado.vias.forEach(v => {
+    v.semaforos.forEach(s => {
+      if (!s.cicloTotal) s.cicloTotal = function() { return this.verde + this.amarelo + this.vermelho; };
+    });
+  });
+}
+
+// ═══════════════════════════════════════════
+// INICIALIZAÇÃO
+// ═══════════════════════════════════════════
+carregarEstado();
+fixCiclos();
+renderListaVias();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
